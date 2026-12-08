@@ -1,10 +1,49 @@
 # Changelog
 
+## CIS Benchmark v3.0.0
+## December 2026 - QA fixes
+
+  - ci: actions/checkout v7.0.1, dependabot updates target the benchmark line
+  - ci: PR pipelines triggered by pull_request, not pull_request_target; fork and Dependabot PRs skipped
+  - ci: first-interaction welcome job removed
+  - ci: PR pipelines merged into lockdown_workflow.yml
+  - ci: each run publishes its result as a pipeline badge
+  - ci: test instance destroyed unless debug is enabled
+  - README rendered from the canonical template
+  - README: pipeline badges read the published results
+
+## November 2026 - QA fixes
+
+  - fix: section 17 audit policy set by subcategory GUID, any display language (addresses https://github.com/ansible-lockdown/Windows-11-CIS/issues/45) - Thank you @exu-g
+  - fix: section 17 current settings read once from auditpol /backup in prelim
+  - fix: 17.6.3 no longer uses win_audit_policy_system
+  - fix: 2.2.x user rights assigned by well-known SID, any display language
+  - fix: OS check by product type and build, any display language
+  - fix: user rights exported under unmappable localised names settled in prelim, first secedit import no longer fails
+  - fix: 18.10.49.1 and 18.10.71.1 UCPD block tolerated in any display language
+  - fix: 1.1.3 skips a minimum password age of 0 instead of writing it
+  - fix: 2.2.29 Hyper-V and WDAG branches mutually exclusive
+  - fix: 2.2.24 IIS check matches the command output, not a list element
+  - fix: 18.9.25.2 writes LAPS PasswordExpirationProtectionEnabled
+  - fix: no .NET static calls in the audit summary or hive unload tasks
+  - fix: prelim warns when 2.3.1.4 will rename the account the play is connected as
+  - style: task vars placed after the module, warn_control_id on the warning count tasks
+  - fix: meta/main.yml author Ansible-Lockdown Team
+  - fix: 2.3.7.3 skips a machine lockout threshold of 0 instead of writing it
+  - fix: 2.3.14.1, 2.3.17.2 and 18.4.7 warn instead of writing a non-compliant override
+  - fix: 2.3.7.3 tagged bitlocker like the other BL controls
+  - fix: 2.3.1.1 task name apostrophe restored
+  - docs: defaults comments read 'is the policy setting that'
+  - fix: meta galaxy_tags trimmed to 20
+  - feat: audit on syver 0.21.0 with syver.yml
+  - ci: actions.lock and dependabot, first-interaction pinned to v3.1.0
+
 ## CIS Benchmark v3.0.0 - November 2026 Updates
 
   - removed public benchmark tracker
 
 ## CIS Benchmark v3.0.0 - September 2026 Updates
+
   - fix: 18.10.92.4.4 writes SetAllowOptionalContent
   - fix: 18.10.92.4.4 removes the stray AllowOptionalContent value
   - fix: BitLocker (BL) controls gated on win11cis_bitlocker, default false

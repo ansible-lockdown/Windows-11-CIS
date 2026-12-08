@@ -81,7 +81,9 @@
     - NIST800-53R5_IA-5_1
   block:
     - name: "1.1.3 | PATCH | Ensure Minimum password age is set to 1 or more days | Set Variable"
-      when: win11cis_minimum_password_age <= 999 or win11cis_minimum_password_age > 0
+      when:
+        - win11cis_minimum_password_age <= 999
+        - win11cis_minimum_password_age > 0
       community.windows.win_security_policy:
         section: System Access
         key: MinimumPasswordAge

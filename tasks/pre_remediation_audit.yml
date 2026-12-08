@@ -91,22 +91,22 @@
     # A GitHub archive nests everything under <repo>-<branch>/, so unzipping
     # straight into audit_conf_dest leaves the content one level too deep and
     # run_audit.ps1 reports it missing. Stage the extract, then promote whichever
-    # directory actually holds goss.yml to audit_conf_dir. A flat zip that already
-    # holds goss.yml at its root is promoted as-is, so both shapes work.
+    # directory actually holds syver.yml to audit_conf_dir. A flat zip that already
+    # holds syver.yml at its root is promoted as-is, so both shapes work.
     - name: "Pre Audit Setup | Promote the extracted content to the audit content directory"
       ansible.windows.win_powershell:
         script: |
-          param($Staging, $Target, $GossFile)
+          param($Staging, $Target, $AuditFile)
           $root = $null
-          if (Test-Path -LiteralPath (Join-Path $Staging $GossFile)) {
+          if (Test-Path -LiteralPath (Join-Path $Staging $AuditFile)) {
               $root = $Staging
           } else {
               $candidates = @(Get-ChildItem -LiteralPath $Staging -Directory |
-                  Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName $GossFile) })
+                  Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName $AuditFile) })
               if ($candidates.Count -eq 1) { $root = $candidates[0].FullName }
           }
           if (-not $root) {
-              throw "No directory containing $GossFile was found under $Staging"
+              throw "No directory containing $AuditFile was found under $Staging"
           }
           if (Test-Path -LiteralPath $Target) {
               Remove-Item -LiteralPath $Target -Recurse -Force
@@ -118,7 +118,7 @@
         parameters:
           Staging: '{{ audit_conf_dest }}\{{ benchmark }}-Audit.staging'
           Target: "{{ audit_conf_dir }}"
-          GossFile: "{{ audit_file }}"
+          AuditFile: "{{ audit_file }}"
 
 - name: "Pre Audit Setup | Check the audit prerequisites are in place"
   when: run_audit or audit_only
@@ -164,7 +164,7 @@
 - name: "Pre Audit Setup | Copy ansible default vars values to test audit"
   when: run_audit or audit_only
   tags:
-    - goss_template
+    - syver_template
     - run_audit
   ansible.windows.win_template:
     src: lockdown_audit.yml.j2
@@ -224,8 +224,7 @@
     - name: "Pre Audit | Capture audit data if documentation format"
       ansible.windows.win_shell: |
         $tail = @(Get-Content -LiteralPath '{{ pre_audit_outfile }}' -Tail 2)
-        [array]::Reverse($tail)
-        ($tail -join ' ').Trim()
+        ($tail[($tail.Count - 1)..0] -join ' ').Trim()
       changed_when: false
       register: pre_audit_summary_documentation
 

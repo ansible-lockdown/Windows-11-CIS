@@ -18,8 +18,6 @@
   when: discovered_hku_role_loaded_list | length > 0
   tags: always
   ansible.windows.win_shell: |
-    [gc]::Collect()
-    [gc]::WaitForPendingFinalizers()
     REG UNLOAD HKU\{{ item }}
   changed_when: false
   failed_when: false
@@ -29,8 +27,6 @@
 - name: "UNLOAD | Warn About Hives That Could Not Be Unloaded"
   when: discovered_hku_unload_results.results | default([]) | selectattr('rc', 'ne', 0) | list | length > 0
   tags: always
-  vars:
-    warn_control_id: Hive_Unload_Failed
   block:
     - name: "UNLOAD | Warn About Hives That Could Not Be Unloaded | Message"
       ansible.builtin.debug:
@@ -41,3 +37,5 @@
     - name: "UNLOAD | Warn About Hives That Could Not Be Unloaded | Warning Count"
       ansible.builtin.import_tasks:
         file: warning_facts.yml
+      vars:
+        warn_control_id: Hive_Unload_Failed

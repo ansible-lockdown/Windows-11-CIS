@@ -63,13 +63,13 @@
           - "and still applies."
 
     - name: PRELIM | Account Policy Scope | Set warning count
-      vars:
-        warn_control_id: 'Section 1 - domain scoped'
       when:
         - win11cis_section1
         - discovered_account_policy_is_domain_scoped
       ansible.builtin.import_tasks:
         file: warning_facts.yml
+      vars:
+        warn_control_id: 'Section 1 - domain scoped'
 
     - name: PRELIM | Account Policy Scope | Warn that 2.3.11.6 is set at the domain
       when:
@@ -84,14 +84,14 @@
           - "every run. 2.3.11.6 is therefore skipped on this host. Set it in the Default Domain Policy."
 
     - name: PRELIM | Account Policy Scope | Set 2.3.11.6 warning count
-      vars:
-        warn_control_id: '2.3.11.6 - domain scoped'
       when:
         - win11cis_section2
         - win11cis_rule_2_3_11_6
         - discovered_account_policy_is_domain_scoped
       ansible.builtin.import_tasks:
         file: warning_facts.yml
+      vars:
+        warn_control_id: '2.3.11.6 - domain scoped'
 
 - name: "PRELIM | Obtain And Load Default Hive As Well As User Hives"
   when:
@@ -157,10 +157,143 @@
 - name: "PRELIM | Count The SSH-Breaking Controls Warning"
   when: discovered_control_connection_is_ssh
   tags: always
-  vars:
-    warn_control_id: '5.12'
   ansible.builtin.import_tasks:
     file: warning_facts.yml
+  vars:
+    warn_control_id: '5.12'
+
+- name: "PRELIM | Admin Rename Of The Connected Account"
+  when:
+    - win11cis_section2
+    - win11cis_rule_2_3_1_4
+    - "'adminchangethis' not in win11cis_admin_username"
+  tags: always
+  block:
+    - name: "PRELIM | Admin Rename Of The Connected Account | Read the built-in Administrator name"
+      ansible.windows.win_shell: (Get-LocalUser | Where-Object { $_.SID.Value -like '*-500' }).Name
+      changed_when: false
+      check_mode: false
+      register: prelim_builtin_admin_name
+
+    - name: "PRELIM | Admin Rename Of The Connected Account | Set connected account facts"
+      ansible.builtin.set_fact:
+        discovered_connected_as_builtin_admin: >-
+          {{ (ansible_user | default('') | lower) == (prelim_builtin_admin_name.stdout | trim | lower)
+             and (prelim_builtin_admin_name.stdout | trim | lower) != (win11cis_admin_username | lower) }}
+
+    - name: "PRELIM | Admin Rename Of The Connected Account | Warn"
+      when: discovered_connected_as_builtin_admin
+      ansible.builtin.debug:
+        msg:
+          - "Warning!! The play is connected as the built-in Administrator ({{ prelim_builtin_admin_name.stdout | trim }})."
+          - "2.3.1.4 renames it to {{ win11cis_admin_username }} during this run, so a reboot or the post audit"
+          - "that reconnects as the old name will fail. Connect as another administrator, or set"
+          - "ansible_user to {{ win11cis_admin_username }} for the next run."
+
+    - name: "PRELIM | Admin Rename Of The Connected Account | Warning count"
+      when: discovered_connected_as_builtin_admin
+      ansible.builtin.import_tasks:
+        file: warning_facts.yml
+      vars:
+        warn_control_id: '2.3.1.4 - connected account renamed'
+
+- name: "PRELIM | Advanced Audit Policy Settings By Subcategory GUID"
+  when: win11cis_section17
+  tags: always
+  block:
+    - name: "PRELIM | Advanced Audit Policy Settings By Subcategory GUID | Read the audit policy backup"
+      ansible.windows.win_shell: |
+        $backup = Join-Path $env:TEMP 'lockdown_auditpol.csv'
+        auditpol /backup /file:"$backup" | Out-Null
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        $settings = @{}
+        foreach ($line in Get-Content -LiteralPath $backup) {
+            if ($line -match '(\{[0-9A-Fa-f-]{36}\}).*,(\d+)\s*$') {
+                $settings[$Matches[1].ToUpper()] = [int]$Matches[2]
+            }
+        }
+        Remove-Item -LiteralPath $backup -Force
+        $settings | ConvertTo-Json -Compress
+      changed_when: false
+      check_mode: false
+      register: prelim_auditpol_backup
+
+    - name: "PRELIM | Advanced Audit Policy Settings By Subcategory GUID | Set the settings fact"
+      ansible.builtin.set_fact:
+        discovered_auditpol_settings: "{{ prelim_auditpol_backup.stdout | from_json }}"
+
+- name: "PRELIM | User Rights Exported Under Account Names That Do Not Map To A SID"
+  when: win11cis_section1 or win11cis_section2
+  tags: always
+  vars:
+    unmapped_user_rights_script: |
+      $cfg = Join-Path $env:TEMP 'lockdown_user_rights.inf'
+      secedit /export /areas USER_RIGHTS /cfg "$cfg" /quiet | Out-Null
+      if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      $unmapped = foreach ($line in Get-Content -LiteralPath $cfg) {
+          if ($line -match '^(Se\w+)\s*=\s*(.*)$') {
+              $right = $Matches[1]
+              foreach ($principal in $Matches[2].Split(',')) {
+                  $principal = $principal.Trim()
+                  if (-not $principal -or $principal.StartsWith('*')) { continue }
+                  try { $null = ([System.Security.Principal.NTAccount]$principal).Translate([System.Security.Principal.SecurityIdentifier]) }
+                  catch { "$right=$principal" }
+              }
+          }
+      }
+      Remove-Item -LiteralPath $cfg -Force
+      ConvertTo-Json -InputObject @($unmapped) -Compress
+  block:
+    - name: "PRELIM | User Rights Exported Under Account Names That Do Not Map To A SID | Find them"
+      ansible.windows.win_shell: "{{ unmapped_user_rights_script }}"
+      changed_when: false
+      check_mode: false
+      register: prelim_unmapped_user_rights
+
+    - name: "PRELIM | User Rights Exported Under Account Names That Do Not Map To A SID | Settle the security policy"
+      when:
+        - prelim_unmapped_user_rights.stdout | from_json | length > 0
+        - not ansible_check_mode
+      ansible.windows.win_shell: |
+        $dir = Join-Path $env:TEMP 'lockdown_settle'
+        New-Item -ItemType Directory -Path $dir -Force | Out-Null
+        secedit /export /cfg "$dir\settle.inf" /quiet | Out-Null
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        secedit /configure /db "$dir\settle.sdb" /cfg "$dir\settle.inf" /quiet | Out-Null
+        $rc = $LASTEXITCODE
+        Remove-Item -LiteralPath $dir -Recurse -Force
+        exit $rc
+      failed_when: prelim_settle_security_policy.rc not in [0, 1]
+      register: prelim_settle_security_policy
+
+    - name: "PRELIM | User Rights Exported Under Account Names That Do Not Map To A SID | Confirm none are left"
+      when:
+        - prelim_unmapped_user_rights.stdout | from_json | length > 0
+        - not ansible_check_mode
+      ansible.windows.win_shell: "{{ unmapped_user_rights_script }}"
+      changed_when: false
+      failed_when: prelim_unmapped_user_rights_after.stdout | from_json | length > 0
+      register: prelim_unmapped_user_rights_after
+
+    - name: "PRELIM | User Rights Exported Under Account Names That Do Not Map To A SID | Warn"
+      when:
+        - prelim_unmapped_user_rights.stdout | from_json | length > 0
+        - not ansible_check_mode
+      ansible.builtin.debug:
+        msg:
+          - "Warning!! secedit exports these user rights under localised account names that do not map back to a SID:"
+          - "{{ prelim_unmapped_user_rights.stdout | from_json | join(', ') }}"
+          - "Every security policy import re-reads that export and fails on these names, so the security policy was"
+          - "imported once here to drop them from those rights before sections 1 and 2 run."
+
+    - name: "PRELIM | User Rights Exported Under Account Names That Do Not Map To A SID | Warning count"
+      when:
+        - prelim_unmapped_user_rights.stdout | from_json | length > 0
+        - not ansible_check_mode
+      ansible.builtin.import_tasks:
+        file: warning_facts.yml
+      vars:
+        warn_control_id: 'PRELIM - unmapped user rights settled'
 
 - name: "PRELIM | Include pre-remediation audit tasks"
   when:

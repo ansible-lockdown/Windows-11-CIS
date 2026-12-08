@@ -62,8 +62,7 @@
     - name: "Post Audit | Capture audit data if documentation format"
       ansible.windows.win_shell: |
         $tail = @(Get-Content -LiteralPath '{{ post_audit_outfile }}' -Tail 2)
-        [array]::Reverse($tail)
-        ($tail -join ' ').Trim()
+        ($tail[($tail.Count - 1)..0] -join ' ').Trim()
       changed_when: false
       register: post_audit_summary_documentation
 
