@@ -32,8 +32,8 @@
   ansible.windows.win_user_right:
     name: SeNetworkLogonRight
     users:
-      - Administrators
-      - Remote Desktop Users
+      - S-1-5-32-544
+      - S-1-5-32-555
     action: set
 
 - name: "2.2.3 | PATCH | Ensure Act as part of the operating system is set to No One"
@@ -78,9 +78,9 @@
   ansible.windows.win_user_right:
     name: SeIncreaseQuotaPrivilege
     users:
-      - Administrators
-      - Local Service
-      - Network Service
+      - S-1-5-32-544
+      - S-1-5-19
+      - S-1-5-20
     action: set
 
 - name: "2.2.5 | PATCH | Ensure Allow log on locally is set to Administrators, Users"
@@ -93,8 +93,8 @@
   ansible.windows.win_user_right:
     name: SeInteractiveLogonRight
     users:
-      - Administrators
-      - Users
+      - S-1-5-32-544
+      - S-1-5-32-545
     action: set
 
 - name: "2.2.6 | PATCH | Ensure Allow log on through Remote Desktop Services is set to Administrators, Remote Desktop Users"
@@ -107,8 +107,8 @@
   ansible.windows.win_user_right:
     name: SeRemoteInteractiveLogonRight
     users:
-      - Administrators
-      - Remote Desktop Users
+      - S-1-5-32-544
+      - S-1-5-32-555
     action: set
 
 - name: "2.2.7 | PATCH | Ensure Back up files and directories is set to Administrators"
@@ -131,7 +131,7 @@
   ansible.windows.win_user_right:
     name: SeBackupPrivilege
     users:
-      - Administrators
+      - S-1-5-32-544
     action: set
 
 - name: "2.2.8 | PATCH | Ensure Change the system time is set to Administrators, LOCAL SERVICE"
@@ -154,8 +154,8 @@
   ansible.windows.win_user_right:
     name: SeSystemTimePrivilege
     users:
-      - Administrators
-      - Local Service
+      - S-1-5-32-544
+      - S-1-5-19
     action: set
 
 - name: "2.2.9 | PATCH | Ensure Change the time zone is set to Administrators, LOCAL SERVICE, Users"
@@ -168,9 +168,9 @@
   ansible.windows.win_user_right:
     name: SeTimeZonePrivilege
     users:
-      - Administrators
-      - Local Service
-      - Users
+      - S-1-5-32-544
+      - S-1-5-19
+      - S-1-5-32-545
     action: set
 
 - name: "2.2.10 | PATCH | Ensure Create a pagefile is set to Administrators"
@@ -193,7 +193,7 @@
   ansible.windows.win_user_right:
     name: SeCreatePagefilePrivilege
     users:
-      - Administrators
+      - S-1-5-32-544
     action: set
 
 - name: "2.2.11 | PATCH | Ensure Create a token object is set to No One"
@@ -238,10 +238,10 @@
   ansible.windows.win_user_right:
     name: SeCreateGlobalPrivilege
     users:
-      - Administrators
-      - Local Service
-      - Network Service
-      - Service
+      - S-1-5-32-544
+      - S-1-5-19
+      - S-1-5-20
+      - S-1-5-6
     action: set
 
 - name: "2.2.13 | PATCH | Ensure Create permanent shared objects is set to No One"
@@ -279,7 +279,7 @@
       ansible.windows.win_user_right:
         name: SeCreateSymbolicLinkPrivilege
         users:
-          - Administrators
+          - S-1-5-32-544
         action: set
 
     - name: "2.2.14 | PATCH | Configure Create symbolic links | Hyper-V Installed"
@@ -287,8 +287,8 @@
       ansible.windows.win_user_right:
         name: SeCreateSymbolicLinkPrivilege
         users:
-          - Administrators
-          - NT VIRTUAL MACHINE\Virtual Machines
+          - S-1-5-32-544
+          - S-1-5-83-0
         action: set
 
 - name: "2.2.15 | PATCH | Ensure Debug programs is set to Administrators"
@@ -311,7 +311,7 @@
   ansible.windows.win_user_right:
     name: SeDebugPrivilege
     users:
-      - Administrators
+      - S-1-5-32-544
     action: set
 
 # When testing using WinRm and local admin account we have found this breaks connection to the box. That is
@@ -328,8 +328,8 @@
   ansible.windows.win_user_right:
     name: SeDenyNetworkLogonRight
     users:
-      - Guests
-      - Local account
+      - S-1-5-32-546
+      - S-1-5-113
     action: add
 
 - name: "2.2.17 | PATCH | Ensure Deny log on as a batch job to include Guests"
@@ -352,7 +352,7 @@
   ansible.windows.win_user_right:
     name: SeDenyBatchLogonRight
     users:
-      - Guests
+      - S-1-5-32-546
     action: add
 
 - name: "2.2.18 | PATCH | Ensure Deny log on as a service to include Guests"
@@ -375,7 +375,7 @@
   ansible.windows.win_user_right:
     name: SeDenyServiceLogonRight
     users:
-      - Guests
+      - S-1-5-32-546
     action: add
 
 - name: "2.2.19 | PATCH | Ensure Deny log on locally to include Guests"
@@ -398,7 +398,7 @@
   ansible.windows.win_user_right:
     name: SeDenyInteractiveLogonRight
     users:
-      - Guests
+      - S-1-5-32-546
     action: add
 
 - name: "2.2.20 | PATCH | Ensure Deny log on through Remote Desktop Services to include Guests, Local account"
@@ -413,8 +413,8 @@
   ansible.windows.win_user_right:
     name: SeDenyRemoteInteractiveLogonRight
     users:
-      - Guests
-      - Local account
+      - S-1-5-32-546
+      - S-1-5-113
     action: add
 
 - name: "2.2.21 | PATCH | Ensure Enable computer and user accounts to be trusted for delegation is set to No One"
@@ -450,7 +450,7 @@
   ansible.windows.win_user_right:
     name: SeRemoteShutdownPrivilege
     users:
-      - Administrators
+      - S-1-5-32-544
     action: set
 
 - name: "2.2.23 | PATCH | Ensure Generate security audits is set to LOCAL SERVICE, NETWORK SERVICE"
@@ -474,8 +474,8 @@
   ansible.windows.win_user_right:
     name: SeAuditPrivilege
     users:
-      - Local Service
-      - Network Service
+      - S-1-5-19
+      - S-1-5-20
     action: set
 
 - name: "2.2.24 | PATCH | Ensure Impersonate a client after authentication is set to Administrators, LOCAL SERVICE, NETWORK SERVICE, SERVICE"
@@ -495,26 +495,26 @@
       register: discovered_2_2_24_iis_web_server_role_installed
 
     - name: "2.2.24 | PATCH | Ensure Impersonate a client after authentication is set to Administrators, LOCAL SERVICE, NETWORK SERVICE, SERVICE | Web Server Not Installed"
-      when: "'Enabled' not in discovered_2_2_24_iis_web_server_role_installed.stdout_lines"
+      when: "'Enabled' not in discovered_2_2_24_iis_web_server_role_installed.stdout"
       ansible.windows.win_user_right:
         name: SeImpersonatePrivilege
         users:
-          - Administrators
-          - Local Service
-          - Network Service
-          - Service
+          - S-1-5-32-544
+          - S-1-5-19
+          - S-1-5-20
+          - S-1-5-6
         action: set
 
     - name: "2.2.24 | PATCH | Ensure Impersonate a client after authentication is set to Administrators, LOCAL SERVICE, NETWORK SERVICE, SERVICE | Web Server Installed"
-      when: "'Enabled' in discovered_2_2_24_iis_web_server_role_installed.stdout_lines"
+      when: "'Enabled' in discovered_2_2_24_iis_web_server_role_installed.stdout"
       ansible.windows.win_user_right:
         name: SeImpersonatePrivilege
         users:
-          - Administrators
-          - IIS_IUSRS
-          - Local Service
-          - Network Service
-          - Service
+          - S-1-5-32-544
+          - S-1-5-32-568
+          - S-1-5-19
+          - S-1-5-20
+          - S-1-5-6
         action: set
 
 - name: "2.2.25 | PATCH | Ensure Increase scheduling priority is set to Administrators, Window Manager/Window Manager Group"
@@ -538,8 +538,8 @@
   ansible.windows.win_user_right:
     name: SeIncreaseBasePriorityPrivilege
     users:
-      - Administrators
-      - Window Manager\Window Manager Group
+      - S-1-5-32-544
+      - S-1-5-90-0
     action: set
 
 - name: "2.2.26 | PATCH | Ensure Load and unload device drivers is set to Administrators"
@@ -563,7 +563,7 @@
   ansible.windows.win_user_right:
     name: SeLoadDriverPrivilege
     users:
-      - Administrators
+      - S-1-5-32-544
     action: set
 
 - name: "2.2.27 | PATCH | Ensure Lock pages in memory is set to No One"
@@ -613,6 +613,7 @@
     - name: "2.2.29 | PATCH | Configure Log on as a service | Hyper-V not installed"
       when:
         - "'Enabled' not in prelim_hyper_v_installed.stdout"
+        - "'Enabled' not in prelim_wdag_enabled.stdout"
         - win11cis_seservicelogonright | length == 0
       ansible.windows.win_user_right:
         name: SeServiceLogonRight
@@ -622,16 +623,18 @@
     - name: "2.2.29 | PATCH | Configure Log on as a service | Hyper-V installed"
       when:
         - "'Enabled' in prelim_hyper_v_installed.stdout"
+        - "'Enabled' not in prelim_wdag_enabled.stdout"
         - win11cis_seservicelogonright | length == 0
       ansible.windows.win_user_right:
         name: SeServiceLogonRight
         users:
-          - NT VIRTUAL MACHINE\Virtual Machines
+          - S-1-5-83-0
         action: set
 
     - name: "2.2.29 | PATCH | Configure Log on as a service | WDAG Enabled"
       when:
         - "'Enabled' in prelim_wdag_enabled.stdout"
+        - "'Enabled' not in prelim_hyper_v_installed.stdout"
         - win11cis_seservicelogonright | length == 0
       ansible.windows.win_user_right:
         name: SeServiceLogonRight
@@ -647,7 +650,7 @@
       ansible.windows.win_user_right:
         name: SeServiceLogonRight
         users:
-          - NT VIRTUAL MACHINE\Virtual Machines
+          - S-1-5-83-0
           - WDAGUtilityAccount
         action: set
 
@@ -669,7 +672,7 @@
   ansible.windows.win_user_right:
     name: SeSecurityPrivilege
     users:
-      - Administrators
+      - S-1-5-32-544
     action: set
 
 - name: "2.2.31 | PATCH | Ensure Modify an object label is set to No One"
@@ -715,7 +718,7 @@
   ansible.windows.win_user_right:
     name: SeSystemEnvironmentPrivilege
     users:
-      - Administrators
+      - S-1-5-32-544
     action: set
 
 - name: "2.2.33 | PATCH | Ensure Perform volume maintenance tasks is set to Administrators"
@@ -739,7 +742,7 @@
   ansible.windows.win_user_right:
     name: SeManageVolumePrivilege
     users:
-      - Administrators
+      - S-1-5-32-544
     action: set
 
 - name: "2.2.34 | PATCH | Ensure Profile single process is set to Administrators"
@@ -763,7 +766,7 @@
   ansible.windows.win_user_right:
     name: SeProfileSingleProcessPrivilege
     users:
-      - Administrators
+      - S-1-5-32-544
     action: set
 
 - name: "2.2.35 | PATCH | Ensure Profile system performance is set to Administrators, NT SERVICE\\WdiServiceHost"
@@ -788,8 +791,8 @@
   ansible.windows.win_user_right:
     name: SeSystemProfilePrivilege
     users:
-      - Administrators
-      - NT SERVICE\WdiServiceHost
+      - S-1-5-32-544
+      - S-1-5-80-3139157870-2983391045-3678747466-658725712-1809340420
     action: set
 
 - name: "2.2.36 | PATCH | Ensure Replace a process level token is set to LOCAL SERVICE, NETWORK SERVICE"
@@ -813,8 +816,8 @@
   ansible.windows.win_user_right:
     name: SeAssignPrimaryTokenPrivilege
     users:
-      - LOCAL SERVICE
-      - NETWORK SERVICE
+      - S-1-5-19
+      - S-1-5-20
     action: set
 
 - name: "2.2.37 | PATCH | Ensure Restore files and directories is set to Administrators"
@@ -838,7 +841,7 @@
   ansible.windows.win_user_right:
     name: SeRestorePrivilege
     users:
-      - Administrators
+      - S-1-5-32-544
     action: set
 
 - name: "2.2.38 | PATCH | Ensure Shut down the system is set to Administrators, Users"
@@ -852,8 +855,8 @@
   ansible.windows.win_user_right:
     name: SeShutdownPrivilege
     users:
-      - Administrators
-      - Users
+      - S-1-5-32-544
+      - S-1-5-32-545
     action: set
 
 - name: "2.2.39 | PATCH | Ensure Take ownership of files or other objects is set to Administrators"
@@ -877,5 +880,5 @@
   ansible.windows.win_user_right:
     name: SeTakeOwnershipPrivilege
     users:
-      - Administrators
+      - S-1-5-32-544
     action: set

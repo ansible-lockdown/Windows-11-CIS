@@ -106,8 +106,8 @@ audit_git_version: "benchmark_{{ benchmark_version }}"
 # somewhere else and report the content missing.
 audit_conf_dir: '{{ audit_conf_dest }}\{{ benchmark }}-Audit'
 
-# The gossfile name inside audit_conf_dir - exported as AUDIT_FILE
-audit_file: goss.yml
+# The top-level spec inside audit_conf_dir - exported as AUDIT_FILE
+audit_file: syver.yml
 
 # Frozen once per run in pre_remediation_audit.yml. A bare now() re-evaluates on
 # every reference, which would give the run task and the fetch task two
@@ -126,12 +126,15 @@ post_audit_outfile: '{{ audit_log_dir }}\{{ inventory_hostname_short }}-{{ bench
 # Both are required for the download method - win_get_url verifies the digest,
 # which is the only thing standing between a compromised mirror and every
 # audited host running an attacker's binary as SYSTEM. The digest below is from
-# the signed syver_0.11.1_SHA256SUMS published with the release.
-# ARM64 is empty on purpose: v0.11.1 ships no Windows ARM64 asset, so a download
+# syver_0.21.0_SHA256SUMS, whose signature verifies against the release key
+# (fingerprint CD218D529C95DC65A71F18D84C9E5095CABE5092). # pragma: allowlist secret gitleaks:allow
+# The audit content needs 0.16.0 or later (skip-reason:), and run_audit.ps1
+# refuses an older binary.
+# ARM64 is empty on purpose: v0.21.0 ships no Windows ARM64 asset, so a download
 # on such a host fails the checksum lookup rather than fetching an amd64 binary.
 audit_bin_version:
-  release: v0.11.1
-  AMD64_checksum: '9d8b8ba6dd6a7b89b4e344aea23527808b9fc0f507567b64479d4d22be6776c1' # pragma: allowlist secret
+  release: v0.21.0
+  AMD64_checksum: 'f4a638370725701cd0ce3e23bf1f9afcc6553a10be13a9e3e4803e6188242c43' # pragma: allowlist secret
   ARM64_checksum: ''
 audit_bin_path: 'C:\Program Files\syver'
 audit_bin: '{{ audit_bin_path }}\syver.exe'

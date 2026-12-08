@@ -13,8 +13,7 @@
         that: audit_bin_url | length > 0
         fail_msg: >-
           get_audit_binary_method is 'download' but audit_bin_url is empty.
-          There is no published Windows syver release asset, so set
-          audit_bin_url and audit_bin_version checksums, or use
+          Set audit_bin_url and the audit_bin_version checksums, or use
           get_audit_binary_method 'copy'.
 
     - name: "Pre Audit Setup | Detect processor architecture"

@@ -125,11 +125,28 @@
     - NIST800-53R5_SA-10
     - NIST800-53R5_SA-3
     - NIST800-53R5_SA-8
-  ansible.windows.win_regedit:
-    path: HKLM:\SYSTEM\CurrentControlSet\Services\NetBT\Parameters
-    value: NodeType
-    data: "{{ win11cis_netbt_nodetype }}"
-    datatype: dword
+  block:
+    - name: "18.4.7 | PATCH | Ensure 'NetBT NodeType configuration' is set to 'Enabled: P-node recommended' | Apply Registry Setting"
+      when: win11cis_netbt_nodetype == 2
+      ansible.windows.win_regedit:
+        path: HKLM:\SYSTEM\CurrentControlSet\Services\NetBT\Parameters
+        value: NodeType
+        data: "{{ win11cis_netbt_nodetype }}"
+        datatype: dword
+
+    - name: "18.4.7 | AUDIT | Ensure 'NetBT NodeType configuration' is set to 'Enabled: P-node recommended' | Warning Check For Variable Standards"
+      when: win11cis_netbt_nodetype != 2
+      ansible.builtin.debug:
+        msg:
+          - "Warning!! You have an invalid value set for win11cis_netbt_nodetype. Please read"
+          - "the notes for the variable and make the necessary change to the variable to be in compliance."
+
+    - name: "18.4.7 | AUDIT | Ensure 'NetBT NodeType configuration' is set to 'Enabled: P-node recommended' | Warn Count"
+      when: win11cis_netbt_nodetype != 2
+      ansible.builtin.import_tasks:
+        file: warning_facts.yml
+      vars:
+        warn_control_id: '18.4.7'
 
 - name: "18.4.8 | PATCH | Ensure WDigest Authentication is set to Disabled"
   when: win11cis_rule_18_4_8

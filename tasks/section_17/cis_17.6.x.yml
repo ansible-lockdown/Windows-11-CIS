@@ -1,7 +1,9 @@
 ---
 
 - name: "17.6.1 | PATCH | Ensure Audit Detailed File Share is set to include Failure"
-  when: win11cis_rule_17_6_1
+  when:
+    - win11cis_rule_17_6_1
+    - discovered_auditpol_settings['{0CCE9244-69AE-11D9-BED3-505054503030}'] | default(-1) | int not in [2, 3]
   tags:
     - level1-corporate-enterprise-environment
     - patch
@@ -15,20 +17,12 @@
     - NIST800-53R5_AU-3
     - NIST800-53R5_AU-3_1
     - NIST800-53R5_AU-7
-  block:
-    - name: "17.6.1 | AUDIT | Ensure Audit Detailed File Share is set to include Failure | Get current audit events"
-      ansible.windows.win_shell: AuditPol /get /subcategory:"Detailed File Share" -r | ConvertFrom-Csv | Select-Object -expand "Inclusion Setting"
-      changed_when: false
-      check_mode: false
-      failed_when: false
-      register: discovered_17_6_1_audit
-
-    - name: "17.6.1 | PATCH | Ensure Audit Detailed File Share is set to include Failure | Failure"
-      when: "'Failure' not in discovered_17_6_1_audit.stdout"
-      ansible.windows.win_shell: AuditPol /set /subcategory:"Detailed File Share" /failure:enable
+  ansible.windows.win_shell: auditpol /set /subcategory:"{0CCE9244-69AE-11D9-BED3-505054503030}" /failure:enable
 
 - name: "17.6.2 | PATCH | Ensure Audit File Share is set to Success and Failure"
-  when: win11cis_rule_17_6_2
+  when:
+    - win11cis_rule_17_6_2
+    - discovered_auditpol_settings['{0CCE9224-69AE-11D9-BED3-505054503030}'] | default(-1) | int != 3
   tags:
     - level1-corporate-enterprise-environment
     - patch
@@ -42,24 +36,12 @@
     - NIST800-53R5_AU-3
     - NIST800-53R5_AU-3_1
     - NIST800-53R5_AU-7
-  block:
-    - name: "17.6.2 | AUDIT | Ensure Audit File Share is set to Success and Failure | Get current audit events"
-      ansible.windows.win_shell: AuditPol /get /subcategory:"File Share" -r | ConvertFrom-Csv | Select-Object -expand "Inclusion Setting"
-      changed_when: false
-      check_mode: false
-      failed_when: false
-      register: discovered_17_6_2_audit
-
-    - name: "17.6.2 | PATCH | Ensure Audit File Share is set to Success and Failure | Success"
-      when: "'Success' not in discovered_17_6_2_audit.stdout"
-      ansible.windows.win_shell: AuditPol /set /subcategory:"File Share" /success:enable
-
-    - name: "17.6.2 | PATCH | Ensure Audit File Share is set to Success and Failure | Failure"
-      when: "'Failure' not in discovered_17_6_2_audit.stdout"
-      ansible.windows.win_shell: AuditPol /set /subcategory:"File Share" /failure:enable
+  ansible.windows.win_shell: auditpol /set /subcategory:"{0CCE9224-69AE-11D9-BED3-505054503030}" /success:enable /failure:enable
 
 - name: "17.6.3 | PATCH | Ensure Audit Other Object Access Events is set to Success and Failure"
-  when: win11cis_rule_17_6_3
+  when:
+    - win11cis_rule_17_6_3
+    - discovered_auditpol_settings['{0CCE9227-69AE-11D9-BED3-505054503030}'] | default(-1) | int != 3
   tags:
     - level1-corporate-enterprise-environment
     - patch
@@ -73,12 +55,12 @@
     - NIST800-53R5_AU-3
     - NIST800-53R5_AU-3_1
     - NIST800-53R5_AU-7
-  ansible.windows.win_audit_policy_system:
-    subcategory: Other Object Access Events
-    audit_type: success, failure
+  ansible.windows.win_shell: auditpol /set /subcategory:"{0CCE9227-69AE-11D9-BED3-505054503030}" /success:enable /failure:enable
 
 - name: "17.6.4 | PATCH | Ensure Audit Removable Storage is set to Success and Failure"
-  when: win11cis_rule_17_6_4
+  when:
+    - win11cis_rule_17_6_4
+    - discovered_auditpol_settings['{0CCE9245-69AE-11D9-BED3-505054503030}'] | default(-1) | int != 3
   tags:
     - level1-corporate-enterprise-environment
     - patch
@@ -92,18 +74,4 @@
     - NIST800-53R5_AU-3
     - NIST800-53R5_AU-3_1
     - NIST800-53R5_AU-7
-  block:
-    - name: "17.6.4 | AUDIT | Ensure Audit Removable Storage is set to Success and Failure | Get current audit events"
-      ansible.windows.win_shell: AuditPol /get /subcategory:"Removable Storage" -r | ConvertFrom-Csv | Select-Object -expand "Inclusion Setting"
-      changed_when: false
-      check_mode: false
-      failed_when: false
-      register: discovered_17_6_4_audit
-
-    - name: "17.6.4 | PATCH | Ensure Audit Removable Storage is set to Success and Failure | Success"
-      when: "'Success' not in discovered_17_6_4_audit.stdout"
-      ansible.windows.win_shell: AuditPol /set /subcategory:"Removable Storage" /success:enable
-
-    - name: "17.6.4 | PATCH | Ensure Audit Removable Storage is set to Success and Failure | Failure"
-      when: "'Failure' not in discovered_17_6_4_audit.stdout"
-      ansible.windows.win_shell: AuditPol /set /subcategory:"Removable Storage" /failure:enable
+  ansible.windows.win_shell: auditpol /set /subcategory:"{0CCE9245-69AE-11D9-BED3-505054503030}" /success:enable /failure:enable
