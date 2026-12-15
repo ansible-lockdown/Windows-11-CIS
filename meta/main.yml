@@ -1,7 +1,7 @@
 ---
 
 galaxy_info:
-  author: "MindPoint Group"
+  author: "Ansible-Lockdown Team"
   description: "Ansible Role to Apply The Windows 11 Enterprise CIS Benchmark"
   company: "MindPoint Group - A Quantum Sky Company"
   license: MIT
@@ -15,37 +15,23 @@ galaxy_info:
   galaxy_tags:
     - auditpolicy
     - automation
-    - azure
     - benchmark
     - cis
     - cisbenchmark
-    - ciscompliance
-    - cloudhardening
     - compliance
-    - compliancehardening
-    - complianceascode
-    - configurationmanagement
     - encryption
     - eventlogging
     - hardening
     - infrastructureascode
-    - logging
     - microsoft
-    - monitoring
     - oshardening
-    - patchmanagement
-    - patching
     - policymanagement
     - privilegedaccess
     - remediation
     - security
-    - system
-    - systemintegrity
-    - vulnerabilitymanagement
     - windows
     - win11
     - windowssecurity
-    - windowsserver
     - windows11
 collections:
   - ansible.windows

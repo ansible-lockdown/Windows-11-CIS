@@ -16,7 +16,8 @@
   ansible.builtin.assert:
     that:
       - ansible_facts['os_family'] == 'Windows'
-      - ansible_facts['distribution'] is regex('Microsoft Windows 11')
+      - ansible_facts['os_product_type'] == 'workstation'
+      - ansible_facts['distribution_version'] is version('10.0.22000', '>=')
     success_msg: "{{ ansible_facts['distribution'] }} Distribution {{ ansible_facts['distribution_major_version'] }} is the detected operating system."
     fail_msg: "This role can only be run against Microsoft Windows 11. {{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_major_version'] }} is not supported."
 

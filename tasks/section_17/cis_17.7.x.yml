@@ -1,7 +1,9 @@
 ---
 
 - name: "17.7.1 | PATCH | Ensure Audit Audit Policy Change is set to include Success"
-  when: win11cis_rule_17_7_1
+  when:
+    - win11cis_rule_17_7_1
+    - discovered_auditpol_settings['{0CCE922F-69AE-11D9-BED3-505054503030}'] | default(-1) | int not in [1, 3]
   tags:
     - level1-corporate-enterprise-environment
     - patch
@@ -15,20 +17,12 @@
     - NIST800-53R5_AU-3
     - NIST800-53R5_AU-3_1
     - NIST800-53R5_AU-7
-  block:
-    - name: "17.7.1 | AUDIT | Ensure Audit Audit Policy Change is set to include Success | Get current audit events"
-      ansible.windows.win_shell: AuditPol /get /subcategory:"Audit Policy Change" -r | ConvertFrom-Csv | Select-Object -expand "Inclusion Setting"
-      changed_when: false
-      check_mode: false
-      failed_when: false
-      register: discovered_17_7_1_audit
-
-    - name: "17.7.1 | PATCH | Ensure Audit Audit Policy Change is set to include Success | Success"
-      when: "'Success' not in discovered_17_7_1_audit.stdout"
-      ansible.windows.win_shell: AuditPol /set /subcategory:"Audit Policy Change" /success:enable
+  ansible.windows.win_shell: auditpol /set /subcategory:"{0CCE922F-69AE-11D9-BED3-505054503030}" /success:enable
 
 - name: "17.7.2 | PATCH | Ensure Audit Authentication Policy Change is set to include Success"
-  when: win11cis_rule_17_7_2
+  when:
+    - win11cis_rule_17_7_2
+    - discovered_auditpol_settings['{0CCE9230-69AE-11D9-BED3-505054503030}'] | default(-1) | int not in [1, 3]
   tags:
     - level1-corporate-enterprise-environment
     - patch
@@ -42,20 +36,12 @@
     - NIST800-53R5_AU-3
     - NIST800-53R5_AU-3_1
     - NIST800-53R5_AU-7
-  block:
-    - name: "17.7.2 | AUDIT | Ensure Audit Authentication Policy Change is set to include Success | Get current audit events"
-      ansible.windows.win_shell: AuditPol /get /subcategory:"Authentication Policy Change" -r | ConvertFrom-Csv | Select-Object -expand "Inclusion Setting"
-      changed_when: false
-      check_mode: false
-      failed_when: false
-      register: discovered_17_7_2_audit
-
-    - name: "17.7.2 | PATCH | Ensure Audit Authentication Policy Change is set to include Success | Success"
-      when: "'Success' not in discovered_17_7_2_audit.stdout"
-      ansible.windows.win_shell: AuditPol /set /subcategory:"Authentication Policy Change" /success:enable
+  ansible.windows.win_shell: auditpol /set /subcategory:"{0CCE9230-69AE-11D9-BED3-505054503030}" /success:enable
 
 - name: "17.7.3 | PATCH | Ensure Audit Authorization Policy Change is set to include Success"
-  when: win11cis_rule_17_7_3
+  when:
+    - win11cis_rule_17_7_3
+    - discovered_auditpol_settings['{0CCE9231-69AE-11D9-BED3-505054503030}'] | default(-1) | int not in [1, 3]
   tags:
     - level1-corporate-enterprise-environment
     - patch
@@ -69,20 +55,12 @@
     - NIST800-53R5_AU-3
     - NIST800-53R5_AU-3_1
     - NIST800-53R5_AU-7
-  block:
-    - name: "17.7.3 | AUDIT | Ensure Audit Authorization Policy Change is set to include Success | Get current audit events"
-      ansible.windows.win_shell: AuditPol /get /subcategory:"Authorization Policy Change" -r | ConvertFrom-Csv | Select-Object -expand "Inclusion Setting"
-      changed_when: false
-      check_mode: false
-      failed_when: false
-      register: discovered_17_7_3_audit
-
-    - name: "17.7.3 | PATCH | Ensure Audit Authorization Policy Change is set to include Success | Success"
-      when: "'Success' not in discovered_17_7_3_audit.stdout"
-      ansible.windows.win_shell: AuditPol /set /subcategory:"Authorization Policy Change" /success:enable
+  ansible.windows.win_shell: auditpol /set /subcategory:"{0CCE9231-69AE-11D9-BED3-505054503030}" /success:enable
 
 - name: "17.7.4 | PATCH | Ensure Audit MPSSVC Rule-Level Policy Change is set to Success and Failure"
-  when: win11cis_rule_17_7_4
+  when:
+    - win11cis_rule_17_7_4
+    - discovered_auditpol_settings['{0CCE9232-69AE-11D9-BED3-505054503030}'] | default(-1) | int != 3
   tags:
     - level1-corporate-enterprise-environment
     - patch
@@ -96,24 +74,12 @@
     - NIST800-53R5_AU-3
     - NIST800-53R5_AU-3_1
     - NIST800-53R5_AU-7
-  block:
-    - name: "17.7.4 | AUDIT | Ensure Audit MPSSVC Rule-Level Policy Change is set to Success and Failure | Get current audit events"
-      ansible.windows.win_shell: AuditPol /get /subcategory:"MPSSVC Rule-Level Policy Change" -r | ConvertFrom-Csv | Select-Object -expand "Inclusion Setting"
-      changed_when: false
-      check_mode: false
-      failed_when: false
-      register: discovered_17_7_4_audit
-
-    - name: "17.7.4 | PATCH | Ensure Audit MPSSVC Rule-Level Policy Change is set to Success and Failure | Success"
-      when: "'Success' not in discovered_17_7_4_audit.stdout"
-      ansible.windows.win_shell: AuditPol /set /subcategory:"MPSSVC Rule-Level Policy Change" /success:enable
-
-    - name: "17.7.4 | PATCH | Ensure Audit MPSSVC Rule-Level Policy Change is set to Success and Failure | Failure"
-      when: "'Failure' not in discovered_17_7_4_audit.stdout"
-      ansible.windows.win_shell: AuditPol /set /subcategory:"MPSSVC Rule-Level Policy Change" /failure:enable
+  ansible.windows.win_shell: auditpol /set /subcategory:"{0CCE9232-69AE-11D9-BED3-505054503030}" /success:enable /failure:enable
 
 - name: "17.7.5 | PATCH | Ensure Audit Other Policy Change Events is set to include Failure"
-  when: win11cis_rule_17_7_5
+  when:
+    - win11cis_rule_17_7_5
+    - discovered_auditpol_settings['{0CCE9234-69AE-11D9-BED3-505054503030}'] | default(-1) | int not in [2, 3]
   tags:
     - level1-corporate-enterprise-environment
     - patch
@@ -127,14 +93,4 @@
     - NIST800-53R5_AU-3
     - NIST800-53R5_AU-3_1
     - NIST800-53R5_AU-7
-  block:
-    - name: "17.7.5 | AUDIT | Ensure Audit Other Policy Change Events is set to include Failure | Get current audit events"
-      ansible.windows.win_shell: AuditPol /get /subcategory:"Other Policy Change Events" -r | ConvertFrom-Csv | Select-Object -expand "Inclusion Setting"
-      changed_when: false
-      check_mode: false
-      failed_when: false
-      register: discovered_17_7_5_audit
-
-    - name: "17.7.5 | PATCH | Ensure Audit Other Policy Change Events is set to include Failure | Failure"
-      when: "'Failure' not in discovered_17_7_5_audit.stdout"
-      ansible.windows.win_shell: AuditPol /set /subcategory:"Other Policy Change Events" /failure:enable
+  ansible.windows.win_shell: auditpol /set /subcategory:"{0CCE9234-69AE-11D9-BED3-505054503030}" /failure:enable

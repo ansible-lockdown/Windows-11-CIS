@@ -8,6 +8,12 @@
     - automated
     - rule_18.10.71.1
   block:
+    - name: "18.10.71.1 | AUDIT | Ensure 'Allow widgets' is set to 'Disabled' | Check The User Choice Protection Driver"
+      ansible.windows.win_shell: (Get-Service -Name UCPD -ErrorAction SilentlyContinue).Status -eq 'Running'
+      changed_when: false
+      failed_when: false
+      register: discovered_18_10_71_1_ucpd
+
     - name: "18.10.71.1 | PATCH | Ensure 'Allow widgets' is set to 'Disabled' | Set Value"
       ansible.windows.win_regedit:
         path: HKLM:\Software\Policies\Microsoft\Dsh
@@ -16,11 +22,13 @@
         type: dword
       failed_when:
         - discovered_18_10_71_1_write is failed
-        - "'Attempted to perform an unauthorized operation' not in discovered_18_10_71_1_write.msg | default('')"
+        - not (discovered_18_10_71_1_ucpd.stdout | default('') | trim == 'True' and "registry property 'AllowNewsAndInterests'" in discovered_18_10_71_1_write.msg | default(''))
       register: discovered_18_10_71_1_write
 
     - name: "18.10.71.1 | AUDIT | Ensure 'Allow widgets' is set to 'Disabled' | Warning The Operating System Blocked The Write"
-      when: "'Attempted to perform an unauthorized operation' in discovered_18_10_71_1_write.msg | default('')"
+      when:
+        - discovered_18_10_71_1_ucpd.stdout | default('') | trim == 'True'
+        - "\"registry property 'AllowNewsAndInterests'\" in discovered_18_10_71_1_write.msg | default('')"
       ansible.builtin.debug:
         msg:
           - "Warning!! The User Choice Protection Driver (UCPD) refused the write to AllowNewsAndInterests,"
@@ -29,7 +37,9 @@
           - "Apply it from a GPO or accept the control as not applicable."
 
     - name: "18.10.71.1 | AUDIT | Ensure 'Allow widgets' is set to 'Disabled' | Warn Count"
-      when: "'Attempted to perform an unauthorized operation' in discovered_18_10_71_1_write.msg | default('')"
+      when:
+        - discovered_18_10_71_1_ucpd.stdout | default('') | trim == 'True'
+        - "\"registry property 'AllowNewsAndInterests'\" in discovered_18_10_71_1_write.msg | default('')"
       ansible.builtin.import_tasks:
         file: warning_facts.yml
       vars:
